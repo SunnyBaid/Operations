@@ -1,0 +1,1826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Operations Toolkit</title>
+
+  <style>
+    :root {
+      color-scheme: light;
+
+      --page-bg: #f4f7fb;
+      --page-glow-one: rgba(0, 120, 212, 0.16);
+      --page-glow-two: rgba(124, 58, 237, 0.13);
+
+      --card-bg: rgba(255, 255, 255, 0.82);
+      --card-border: rgba(15, 23, 42, 0.08);
+      --card-shadow: 0 24px 55px rgba(15, 23, 42, 0.10);
+
+      --text: #172033;
+      --subtext: #64748b;
+      --input-bg: rgba(255, 255, 255, 0.82);
+      --input-border: rgba(15, 23, 42, 0.12);
+      --result-bg: rgba(0, 120, 212, 0.065);
+
+      --primary: #0078d4;
+      --primary-dark: #005ea6;
+      --secondary: #7454e8;
+
+      --theme-button-bg: rgba(15, 23, 42, 0.055);
+      --theme-button-hover: rgba(15, 23, 42, 0.09);
+
+      --framework-box: rgba(255, 255, 255, 0.60);
+      --framework-arrow: #8791a2;
+      --divider: rgba(15, 23, 42, 0.09);
+
+      --active-soft: rgba(22, 197, 112, 0.09);
+      --review-soft: rgba(127, 70, 240, 0.09);
+      --resolved-soft: rgba(47, 111, 235, 0.09);
+      --closed-soft: rgba(8, 166, 194, 0.09);
+      --hold-soft: rgba(245, 158, 11, 0.09);
+      --cancelled-soft: rgba(239, 68, 68, 0.09);
+    }
+
+    body.dark {
+      color-scheme: dark;
+
+      --page-bg: #111217;
+      --page-glow-one: rgba(0, 120, 212, 0.20);
+      --page-glow-two: rgba(124, 58, 237, 0.17);
+
+      --card-bg: rgba(31, 32, 38, 0.84);
+      --card-border: rgba(255, 255, 255, 0.085);
+      --card-shadow: 0 28px 65px rgba(0, 0, 0, 0.38);
+
+      --text: #f4f6fb;
+      --subtext: #b1b7c3;
+      --input-bg: rgba(255, 255, 255, 0.055);
+      --input-border: rgba(255, 255, 255, 0.10);
+      --result-bg: rgba(56, 125, 245, 0.10);
+
+      --primary: #55a8ff;
+      --primary-dark: #318cef;
+      --secondary: #9478ff;
+
+      --theme-button-bg: rgba(255, 255, 255, 0.07);
+      --theme-button-hover: rgba(255, 255, 255, 0.12);
+
+      --framework-box: rgba(255, 255, 255, 0.045);
+      --framework-arrow: #a5aab4;
+      --divider: rgba(255, 255, 255, 0.09);
+
+      --active-soft: rgba(22, 197, 112, 0.10);
+      --review-soft: rgba(127, 70, 240, 0.11);
+      --resolved-soft: rgba(47, 111, 235, 0.11);
+      --closed-soft: rgba(8, 166, 194, 0.11);
+      --hold-soft: rgba(245, 158, 11, 0.105);
+      --cancelled-soft: rgba(239, 68, 68, 0.105);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      min-height: 100%;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 30px;
+
+      font-family:
+        "Segoe UI Variable",
+        "Segoe UI",
+        Arial,
+        sans-serif;
+
+      color: var(--text);
+
+      background:
+        radial-gradient(
+          circle at 8% 8%,
+          var(--page-glow-one),
+          transparent 34%
+        ),
+        radial-gradient(
+          circle at 92% 88%,
+          var(--page-glow-two),
+          transparent 36%
+        ),
+        var(--page-bg);
+
+      transition:
+        background-color 0.25s ease,
+        color 0.25s ease;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1840px;
+      margin: 0 auto;
+    }
+
+    /* ---------- Top toolbar ---------- */
+
+    .app-toolbar {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 16px;
+    }
+
+    .theme-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+
+      min-height: 42px;
+      padding: 9px 15px;
+
+      color: var(--text);
+      background: var(--theme-button-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 13px;
+
+      font-size: 13px;
+      font-weight: 600;
+
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
+
+      transition:
+        background 0.2s ease,
+        transform 0.2s ease,
+        border-color 0.2s ease;
+    }
+
+    .theme-button:hover {
+      background: var(--theme-button-hover);
+      transform: translateY(-1px);
+    }
+
+    .theme-button:focus-visible {
+      outline: 3px solid rgba(0, 120, 212, 0.20);
+      outline-offset: 3px;
+    }
+
+    .theme-icon {
+      width: 18px;
+      height: 18px;
+      display: block;
+    }
+
+    /* ---------- Main dashboard ---------- */
+
+    .dashboard {
+      display: grid;
+      grid-template-columns:
+        minmax(310px, 0.75fr)
+        minmax(620px, 1.5fr)
+        minmax(310px, 0.75fr);
+      gap: 22px;
+      align-items: stretch;
+    }
+
+    .panel {
+      min-width: 0;
+
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 26px;
+      box-shadow: var(--card-shadow);
+
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+
+      transition:
+        background 0.25s ease,
+        border-color 0.25s ease,
+        box-shadow 0.25s ease;
+    }
+
+    /* =========================================================
+       TIME CALCULATOR
+       ========================================================= */
+
+    .calculator-panel {
+      display: flex;
+      flex-direction: column;
+      padding: 28px;
+    }
+
+    .calculator-heading {
+      margin: 0;
+
+      font-size: clamp(25px, 2.2vw, 32px);
+      line-height: 1.2;
+      font-weight: 680;
+      letter-spacing: -0.7px;
+
+      background: linear-gradient(
+        135deg,
+        var(--primary),
+        var(--secondary)
+      );
+
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .calculator-subheading {
+      margin: 8px 0 27px;
+      color: var(--subtext);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .calculator-section {
+      margin-bottom: 23px;
+    }
+
+    .section-label {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+
+      margin-bottom: 10px;
+
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.3;
+      font-weight: 650;
+    }
+
+    .label-icon {
+      width: 27px;
+      height: 27px;
+
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+
+      color: var(--primary);
+      background: rgba(0, 120, 212, 0.09);
+      border-radius: 8px;
+    }
+
+    .label-icon svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    .input-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 10px;
+    }
+
+    .time-input-row {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    }
+
+    .input-field {
+      width: 100%;
+      min-width: 0;
+      height: 48px;
+      padding: 0 14px;
+
+      color: var(--text);
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      border-radius: 13px;
+
+      font-size: 14px;
+      outline: none;
+
+      transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        background 0.2s ease;
+    }
+
+    .input-field::placeholder {
+      color: var(--subtext);
+      opacity: 0.78;
+    }
+
+    .input-field:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(0, 120, 212, 0.13);
+    }
+
+    .convert-button {
+      height: 48px;
+      padding: 0 19px;
+
+      color: #ffffff;
+      background: linear-gradient(
+        135deg,
+        #0078d4,
+        #176fe5
+      );
+
+      border: none;
+      border-radius: 13px;
+
+      font-size: 13px;
+      font-weight: 650;
+
+      cursor: pointer;
+
+      box-shadow: 0 10px 24px rgba(0, 120, 212, 0.20);
+
+      transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease,
+        filter 0.2s ease;
+    }
+
+    .convert-button:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.04);
+      box-shadow: 0 14px 28px rgba(0, 120, 212, 0.27);
+    }
+
+    .convert-button:active {
+      transform: translateY(0);
+    }
+
+    .convert-button:focus-visible {
+      outline: 3px solid rgba(0, 120, 212, 0.24);
+      outline-offset: 3px;
+    }
+
+    .result-label {
+      margin: 4px 0 10px;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    .result-box {
+      min-height: 130px;
+      padding: 18px;
+
+      color: var(--text);
+      background: var(--result-bg);
+      border: 1px solid rgba(0, 120, 212, 0.13);
+      border-radius: 18px;
+
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    .result-placeholder {
+      color: var(--subtext);
+    }
+
+    .result-heading {
+      margin-bottom: 12px;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .result-grid {
+      display: grid;
+      gap: 9px;
+    }
+
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .result-key {
+      color: var(--subtext);
+    }
+
+    .result-value {
+      color: var(--text);
+      font-weight: 680;
+      text-align: right;
+      word-break: break-word;
+    }
+
+    .error-message {
+      color: #d64545;
+      font-weight: 600;
+    }
+
+    body.dark .error-message {
+      color: #ff6b72;
+    }
+
+    .calculator-note {
+      margin-top: auto;
+      padding-top: 20px;
+
+      color: var(--subtext);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    /* =========================================================
+       REQUEST STATUS FRAMEWORK
+       ========================================================= */
+
+    .status-framework {
+      --framework-muted: var(--subtext);
+      --framework-arrow: #8791a2;
+
+      width: 100%;
+      padding: 28px;
+      color: var(--text);
+    }
+
+    body.dark .status-framework {
+      --framework-arrow: #a4a9b3;
+    }
+
+    .status-heading {
+      margin: 0;
+
+      color: var(--text);
+      font-size: clamp(24px, 2.25vw, 32px);
+      line-height: 1.2;
+      font-weight: 680;
+      letter-spacing: -0.7px;
+    }
+
+    .status-subheading {
+      margin: 8px 0 29px;
+
+      color: var(--framework-muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    /* Fixed columns keep icons, arrows and titles aligned. */
+
+    .workflow-ribbon {
+      display: grid;
+      grid-template-columns:
+        minmax(100px, 1fr)
+        38px
+        minmax(100px, 1fr)
+        38px
+        minmax(100px, 1fr)
+        38px
+        minmax(100px, 1fr);
+
+      align-items: start;
+      column-gap: 7px;
+
+      width: 100%;
+      margin-bottom: 25px;
+    }
+
+    .workflow-step {
+      display: grid;
+      grid-template-rows: 82px 27px;
+      justify-items: center;
+      align-items: center;
+      min-width: 0;
+    }
+
+    .workflow-icon {
+      width: 78px;
+      height: 78px;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      border-radius: 24px;
+      color: #ffffff;
+
+      font-family:
+        "Segoe UI Symbol",
+        "Segoe UI",
+        sans-serif;
+
+      font-size: 31px;
+      font-weight: 680;
+      line-height: 1;
+    }
+
+    .workflow-icon svg {
+      width: 34px;
+      height: 34px;
+      stroke: currentColor;
+    }
+
+    .icon-active {
+      background: linear-gradient(145deg, #13a762, #19ca78);
+      box-shadow: 0 14px 29px rgba(22, 197, 112, 0.26);
+    }
+
+    .icon-review {
+      background: linear-gradient(145deg, #6e36e7, #8d4efa);
+      box-shadow: 0 14px 29px rgba(127, 70, 240, 0.27);
+    }
+
+    .icon-resolved {
+      background: linear-gradient(145deg, #2364dc, #397df6);
+      box-shadow: 0 14px 29px rgba(47, 111, 235, 0.27);
+    }
+
+    .icon-closed {
+      background: linear-gradient(145deg, #078faa, #12b7d2);
+      box-shadow: 0 14px 29px rgba(8, 166, 194, 0.27);
+    }
+
+    .workflow-name {
+      align-self: end;
+
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1;
+      font-weight: 750;
+      letter-spacing: 0.75px;
+      text-align: center;
+    }
+
+    .workflow-arrow {
+      height: 82px;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      color: var(--framework-arrow);
+
+      font-family:
+        "Segoe UI Symbol",
+        "Segoe UI",
+        sans-serif;
+
+      font-size: 30px;
+      font-weight: 300;
+      line-height: 1;
+    }
+
+    .workflow-arrow svg {
+      width: 29px;
+      height: 29px;
+      stroke: currentColor;
+    }
+
+    /* ---------- Main description cards ---------- */
+
+    .status-descriptions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .description-card {
+      min-height: 97px;
+      padding: 17px 18px;
+
+      border: 1px solid var(--card-border);
+      border-radius: 19px;
+
+      color: var(--text);
+
+      transition:
+        transform 0.2s ease,
+        border-color 0.2s ease,
+        background 0.2s ease;
+    }
+
+    .description-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .description-card.active {
+      background: var(--active-soft);
+      border-color: rgba(22, 197, 112, 0.17);
+    }
+
+    .description-card.review {
+      background: var(--review-soft);
+      border-color: rgba(127, 70, 240, 0.17);
+    }
+
+    .description-card.resolved {
+      background: var(--resolved-soft);
+      border-color: rgba(47, 111, 235, 0.17);
+    }
+
+    .description-card.closed {
+      background: var(--closed-soft);
+      border-color: rgba(8, 166, 194, 0.17);
+    }
+
+    .description-title {
+      margin-bottom: 7px;
+
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.2;
+      font-weight: 750;
+      letter-spacing: 0.55px;
+    }
+
+    .description-text {
+      margin: 0;
+
+      color: var(--framework-muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    /* ---------- Exception states ---------- */
+
+    .exception-section {
+      margin-top: 22px;
+      padding-top: 20px;
+      border-top: 1px solid var(--divider);
+    }
+
+    .exception-heading {
+      margin: 0 0 13px;
+
+      color: var(--framework-muted);
+      font-size: 12px;
+      line-height: 1.2;
+      font-weight: 750;
+      letter-spacing: 1.2px;
+    }
+
+    .exception-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .exception-card {
+      min-height: 112px;
+      padding: 17px 18px;
+
+      border: 1px solid;
+      border-radius: 19px;
+
+      transition:
+        transform 0.2s ease,
+        background 0.2s ease;
+    }
+
+    .exception-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .exception-card.on-hold {
+      background: var(--hold-soft);
+      border-color: rgba(245, 158, 11, 0.23);
+    }
+
+    .exception-card.cancelled {
+      background: var(--cancelled-soft);
+      border-color: rgba(239, 68, 68, 0.23);
+    }
+
+    .exception-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+
+      margin-bottom: 9px;
+
+      font-size: 13px;
+      line-height: 1.2;
+      font-weight: 750;
+      letter-spacing: 0.55px;
+    }
+
+    .on-hold .exception-title {
+      color: #c87900;
+    }
+
+    body.dark .on-hold .exception-title {
+      color: #ffb31a;
+    }
+
+    .cancelled .exception-title {
+      color: #d63c47;
+    }
+
+    body.dark .cancelled .exception-title {
+      color: #ff626b;
+    }
+
+    .exception-icon {
+      width: 31px;
+      height: 31px;
+      flex: 0 0 31px;
+
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+
+      border-radius: 9px;
+      color: #ffffff;
+    }
+
+    .exception-icon svg {
+      width: 17px;
+      height: 17px;
+      stroke: currentColor;
+    }
+
+    .on-hold .exception-icon {
+      background: #f59e0b;
+      box-shadow: 0 7px 17px rgba(245, 158, 11, 0.24);
+    }
+
+    .cancelled .exception-icon {
+      background: #ef4444;
+      box-shadow: 0 7px 17px rgba(239, 68, 68, 0.23);
+    }
+
+    /* =========================================================
+       RESPONSIVE DESIGN
+       ========================================================= */
+
+    @media (max-width: 1360px) {
+      body {
+        padding: 24px;
+      }
+
+      .dashboard {
+        grid-template-columns: 1fr;
+      }
+
+      .calculator-panel {
+        min-height: auto;
+      }
+    }
+
+    @media (max-width: 760px) {
+      body {
+        padding: 18px;
+      }
+
+      .calculator-panel,
+      .status-framework {
+        padding: 22px;
+      }
+
+      .workflow-ribbon {
+        grid-template-columns: repeat(4, minmax(82px, 1fr));
+        gap: 10px;
+        overflow-x: auto;
+        padding: 4px 2px 12px;
+      }
+
+      .workflow-arrow {
+        display: none;
+      }
+
+      .workflow-step {
+        grid-template-rows: 69px 27px;
+      }
+
+      .workflow-icon {
+        width: 65px;
+        height: 65px;
+        border-radius: 20px;
+        font-size: 27px;
+      }
+
+      .workflow-icon svg {
+        width: 29px;
+        height: 29px;
+      }
+
+      .status-descriptions,
+      .exception-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      body {
+        padding: 13px;
+      }
+
+      .app-toolbar {
+        margin-bottom: 12px;
+      }
+
+      .panel {
+        border-radius: 21px;
+      }
+
+      .calculator-panel,
+      .status-framework {
+        padding: 19px;
+      }
+
+      .input-row,
+      .time-input-row {
+        grid-template-columns: 1fr;
+      }
+
+      .convert-button {
+        width: 100%;
+      }
+
+      .workflow-ribbon {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        row-gap: 22px;
+        overflow: visible;
+      }
+
+      .result-row {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .result-value {
+        text-align: left;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="app-shell">
+
+    <!-- Global theme control -->
+    <div class="app-toolbar">
+      <button
+        id="themeButton"
+        class="theme-button"
+        type="button"
+        onclick="toggleTheme()"
+        aria-label="Switch to dark mode"
+      >
+        <svg
+          id="themeIcon"
+          class="theme-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M20.5 14.4A8.5 8.5 0 0 1 9.6 3.5A8.5 8.5 0 1 0 20.5 14.4Z"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+
+        <span id="themeButtonText">Dark Mode</span>
+      </button>
+    </div>
+
+    <div class="dashboard">
+
+      <!-- =====================================================
+           TIME CALCULATOR
+           ===================================================== -->
+
+      <section class="panel calculator-panel">
+
+        <h1 class="calculator-heading">Time Calculator</h1>
+
+        <p class="calculator-subheading">
+          Convert minutes to HH:MM and decimal hours, or convert
+          hours and minutes into total minutes.
+        </p>
+
+        <!-- Minutes to HH:MM -->
+        <div class="calculator-section">
+
+          <div class="section-label">
+            <span class="label-icon" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+              >
+                <circle
+                  cx="12"
+                  cy="12"
+                  r="8.5"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                />
+                <path
+                  d="M12 7.5V12L15 14"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </span>
+
+            Minutes to HH:MM and decimal hours
+          </div>
+
+          <div class="input-row">
+            <input
+              id="minutesInput"
+              class="input-field"
+              type="number"
+              min="0"
+              step="1"
+              placeholder="Enter minutes, for example 50"
+              aria-label="Minutes"
+            >
+
+            <button
+              class="convert-button"
+              type="button"
+              onclick="convertMinutes()"
+            >
+              Convert
+            </button>
+          </div>
+
+        </div>
+
+        <!-- HH:MM to minutes -->
+        <div class="calculator-section">
+
+          <div class="section-label">
+            <span class="label-icon" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+              >
+                <path
+                  d="M5 7.5H19M5 16.5H19M8 4L6 20M18 4L16 20"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </span>
+
+            Hours and minutes to total minutes
+          </div>
+
+          <div class="input-row time-input-row">
+            <input
+              id="hoursInput"
+              class="input-field"
+              type="number"
+              min="0"
+              step="1"
+              placeholder="HH"
+              aria-label="Hours"
+            >
+
+            <input
+              id="minutePartInput"
+              class="input-field"
+              type="number"
+              min="0"
+              max="59"
+              step="1"
+              placeholder="MM"
+              aria-label="Minute portion"
+            >
+
+            <button
+              class="convert-button"
+              type="button"
+              onclick="convertHoursAndMinutes()"
+            >
+              Convert
+            </button>
+          </div>
+
+        </div>
+
+        <div class="result-label">Result</div>
+
+        <div
+          id="timeResult"
+          class="result-box"
+          aria-live="polite"
+        >
+          <span class="result-placeholder">
+            Enter a value and select Convert.
+          </span>
+        </div>
+
+        <div class="calculator-note">
+          Decimal Rounded always rounds upward to two decimal places.
+          For example, 50 minutes becomes 0.84 hours.
+        </div>
+
+      </section>
+
+      <!-- =====================================================
+           REQUEST STATUS FRAMEWORK
+           ===================================================== -->
+
+      <section class="panel status-framework">
+
+        <h2 class="status-heading">
+          Request Status Framework
+        </h2>
+
+        <p class="status-subheading">
+          Standard ticket lifecycle and exception states
+        </p>
+
+        <!-- Main workflow ribbon -->
+        <div class="workflow-ribbon">
+
+          <!-- Active -->
+          <div class="workflow-step">
+            <div
+              class="workflow-icon icon-active"
+              aria-hidden="true"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+              >
+                <path
+                  d="M8 16L16 8M10 8H16V14"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </div>
+
+            <div class="workflow-name">ACTIVE</div>
+          </div>
+
+          <div class="workflow-arrow" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+            >
+              <path
+                d="M5 12H19M14 7L19 12L14 17"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </div>
+
+          <!-- Review -->
+          <div class="workflow-step">
+            <div
+              class="workflow-icon icon-review"
+              aria-hidden="true"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+              >
+                <circle
+                  cx="10.5"
+                  cy="10.5"
+                  r="5.5"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                />
+                <path
+                  d="M15 15L19 19"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                />
+                <path
+                  d="M8.5 10.5L10 12L13 9"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </div>
+
+            <div class="workflow-name">REVIEW</div>
+          </div>
+
+          <div class="workflow-arrow" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+            >
+              <path
+                d="M5 12H19M14 7L19 12L14 17"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </div>
+
+          <!-- Resolved -->
+          <div class="workflow-step">
+            <div
+              class="workflow-icon icon-resolved"
+              aria-hidden="true"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+              >
+                <path
+                  d="M5 12.5L9.5 17L19 7.5"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </div>
+
+            <div class="workflow-name">RESOLVED</div>
+          </div>
+
+          <div class="workflow-arrow" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+            >
+              <path
+                d="M5 12H19M14 7L19 12L14 17"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </div>
+
+          <!-- Closed -->
+          <div class="workflow-step">
+            <div
+              class="workflow-icon icon-closed"
+              aria-hidden="true"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+              >
+                <path
+                  d="M12 3.7L14.3 8.4L19.5 9.2L15.8 12.8L16.7 18L12 15.5L7.3 18L8.2 12.8L4.5 9.2L9.7 8.4L12 3.7Z"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </div>
+
+            <div class="workflow-name">CLOSED</div>
+          </div>
+
+        </div>
+
+        <!-- Main status descriptions -->
+        <div class="status-descriptions">
+
+          <article class="description-card active">
+            <div class="description-title">ACTIVE</div>
+
+            <p class="description-text">
+              Working on the current comment or a new request.
+            </p>
+          </article>
+
+          <article class="description-card review">
+            <div class="description-title">REVIEW</div>
+
+            <p class="description-text">
+              The task is finished and waiting for stakeholder approval.
+            </p>
+          </article>
+
+          <article class="description-card resolved">
+            <div class="description-title">RESOLVED</div>
+
+            <p class="description-text">
+              The stakeholder confirmed that the request is good to
+              close, but validation is still pending.
+            </p>
+          </article>
+
+          <article class="description-card closed">
+            <div class="description-title">CLOSED</div>
+
+            <p class="description-text">
+              Validation is complete and confirmation has been received
+              to close the request. This is the final state.
+            </p>
+          </article>
+
+        </div>
+
+        <!-- Exception states -->
+        <div class="exception-section">
+
+          <h3 class="exception-heading">
+            EXCEPTION STATES
+          </h3>
+
+          <div class="exception-grid">
+
+            <!-- On Hold -->
+            <article class="exception-card on-hold">
+
+              <div class="exception-title">
+                <span
+                  class="exception-icon"
+                  aria-hidden="true"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                  >
+                    <path
+                      d="M8 6V18M16 6V18"
+                      stroke="currentColor"
+                      stroke-width="2.2"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                </span>
+
+                <span>ON HOLD</span>
+              </div>
+
+              <p class="description-text">
+                Waiting for CCL, an updated SCORM package,
+                stakeholder input, or another required dependency
+                before work can continue.
+              </p>
+
+            </article>
+
+            <!-- Cancelled -->
+            <article class="exception-card cancelled">
+
+              <div class="exception-title">
+                <span
+                  class="exception-icon"
+                  aria-hidden="true"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                  >
+                    <path
+                      d="M7 7L17 17M17 7L7 17"
+                      stroke="currentColor"
+                      stroke-width="2.2"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                </span>
+
+                <span>CANCELLED</span>
+              </div>
+
+              <p class="description-text">
+                The request is a duplicate, was mistakenly or
+                incorrectly created, was withdrawn, or is no longer
+                required.
+              </p>
+
+            </article>
+
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- =====================================================
+           EFFORT CALCULATOR
+           ===================================================== -->
+      <section class="panel calculator-panel">
+        <h2 class="calculator-heading">Effort Calculator</h2>
+
+        <p class="calculator-subheading">
+          Enter the actual time spent in HH:MM to calculate the rounded
+          decimal effort for submission.
+        </p>
+
+        <div class="calculator-section">
+          <div class="section-label">
+            <span class="label-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <circle
+                  cx="12"
+                  cy="12"
+                  r="8.5"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                />
+                <path
+                  d="M12 7.5V12L15.5 14.2"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M8 3.8L9.2 2.6M16 3.8L14.8 2.6"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </span>
+
+            Actual time spent on task
+          </div>
+
+          <div class="input-row time-input-row">
+            <input
+              id="effortHours"
+              class="input-field"
+              type="number"
+              min="0"
+              step="1"
+              placeholder="HH"
+              aria-label="Effort hours"
+            >
+
+            <input
+              id="effortMinutes"
+              class="input-field"
+              type="number"
+              min="0"
+              max="59"
+              step="1"
+              placeholder="MM"
+              aria-label="Effort minutes"
+            >
+
+            <button
+              class="convert-button"
+              type="button"
+              onclick="calculateEffort()"
+            >
+              Calculate
+            </button>
+          </div>
+        </div>
+
+        <div class="result-label">Result</div>
+
+        <div
+          id="effortResult"
+          class="result-box"
+          aria-live="polite"
+        >
+          <span class="result-placeholder">
+            Enter the actual time spent and select Calculate.
+          </span>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <script>
+    /*
+      Round upward to two decimal places.
+
+      Example:
+      50 / 60 = 0.833333...
+      Upward result = 0.84
+    */
+    function roundUpToTwoDecimals(number) {
+      return (Math.ceil((number + Number.EPSILON) * 100) / 100)
+        .toFixed(2);
+    }
+
+    /*
+      Remove unnecessary trailing zeros from a decimal number.
+
+      Example:
+      1.500000 becomes 1.5
+      0.833333 remains 0.833333
+    */
+    function formatExactDecimal(number) {
+      return parseFloat(number.toFixed(6)).toString();
+    }
+
+    /*
+      Convert total minutes into:
+      1. HH:MM
+      2. Exact decimal hours
+      3. Decimal hours rounded upward to two decimals
+    */
+    function convertMinutes() {
+      const minutesInput =
+        document.getElementById("minutesInput");
+
+      const result =
+        document.getElementById("timeResult");
+
+      const minutes =
+        Number(minutesInput.value);
+
+      if (
+        minutesInput.value.trim() === "" ||
+        !Number.isFinite(minutes) ||
+        minutes < 0 ||
+        !Number.isInteger(minutes)
+      ) {
+        result.innerHTML = `
+          <div class="error-message">
+            Please enter valid whole minutes greater than or equal to 0.
+          </div>
+        `;
+
+        minutesInput.focus();
+        return;
+      }
+
+      const hoursPart =
+        Math.floor(minutes / 60);
+
+      const minutePart =
+        minutes % 60;
+
+      const hhmm =
+        String(hoursPart).padStart(2, "0") +
+        ":" +
+        String(minutePart).padStart(2, "0");
+
+      const exactDecimal =
+        minutes / 60;
+
+      const roundedDecimal =
+        roundUpToTwoDecimals(exactDecimal);
+
+      result.innerHTML = `
+        <div class="result-heading">
+          Minutes Conversion
+        </div>
+
+        <div class="result-grid">
+          <div class="result-row">
+            <span class="result-key">HH:MM</span>
+            <span class="result-value">${hhmm}</span>
+          </div>
+
+          <div class="result-row">
+            <span class="result-key">Decimal Exact</span>
+            <span class="result-value">
+              ${formatExactDecimal(exactDecimal)}
+            </span>
+          </div>
+
+          <div class="result-row">
+            <span class="result-key">
+              Decimal Rounded Up
+            </span>
+            <span class="result-value">
+              ${roundedDecimal}
+            </span>
+          </div>
+        </div>
+      `;
+    }
+
+    /*
+      Convert hours and minutes into total minutes.
+    */
+    function convertHoursAndMinutes() {
+      const hoursInput =
+        document.getElementById("hoursInput");
+
+      const minutePartInput =
+        document.getElementById("minutePartInput");
+
+      const result =
+        document.getElementById("timeResult");
+
+      const hours =
+        Number(hoursInput.value);
+
+      const minutes =
+        Number(minutePartInput.value);
+
+      const invalidHours =
+        hoursInput.value.trim() === "" ||
+        !Number.isFinite(hours) ||
+        hours < 0 ||
+        !Number.isInteger(hours);
+
+      const invalidMinutes =
+        minutePartInput.value.trim() === "" ||
+        !Number.isFinite(minutes) ||
+        minutes < 0 ||
+        minutes > 59 ||
+        !Number.isInteger(minutes);
+
+      if (invalidHours || invalidMinutes) {
+        result.innerHTML = `
+          <div class="error-message">
+            Please enter valid whole hours and minutes.
+            Minutes must be between 0 and 59.
+          </div>
+        `;
+
+        if (invalidHours) {
+          hoursInput.focus();
+        } else {
+          minutePartInput.focus();
+        }
+
+        return;
+      }
+
+      const totalMinutes =
+        (hours * 60) + minutes;
+
+      const formattedTime =
+        String(hours).padStart(2, "0") +
+        ":" +
+        String(minutes).padStart(2, "0");
+
+      result.innerHTML = `
+        <div class="result-heading">
+          Hours and Minutes Conversion
+        </div>
+
+        <div class="result-grid">
+          <div class="result-row">
+            <span class="result-key">Entered Time</span>
+            <span class="result-value">${formattedTime}</span>
+          </div>
+
+          <div class="result-row">
+            <span class="result-key">Total Minutes</span>
+            <span class="result-value">${totalMinutes}</span>
+          </div>
+        </div>
+      `;
+    }
+
+
+
+    /*
+      Round actual HH:MM upward to the next 15-minute increment,
+      then return the recorded HH:MM and decimal effort.
+    */
+    function calculateEffort() {
+      const hoursInput = document.getElementById("effortHours");
+      const minutesInput = document.getElementById("effortMinutes");
+      const result = document.getElementById("effortResult");
+
+      const hours = Number(hoursInput.value);
+      const minutes = Number(minutesInput.value);
+
+      const invalidHours =
+        hoursInput.value.trim() === "" ||
+        !Number.isFinite(hours) ||
+        hours < 0 ||
+        !Number.isInteger(hours);
+
+      const invalidMinutes =
+        minutesInput.value.trim() === "" ||
+        !Number.isFinite(minutes) ||
+        minutes < 0 ||
+        minutes > 59 ||
+        !Number.isInteger(minutes);
+
+      if (invalidHours || invalidMinutes) {
+        result.innerHTML = `
+          <div class="error-message">
+            Please enter valid whole hours and minutes.
+            Minutes must be between 0 and 59.
+          </div>
+        `;
+
+        (invalidHours ? hoursInput : minutesInput).focus();
+        return;
+      }
+
+      const actualMinutes = (hours * 60) + minutes;
+
+      if (actualMinutes <= 0) {
+        result.innerHTML = `
+          <div class="error-message">
+            Please enter an actual time greater than 00:00.
+          </div>
+        `;
+        hoursInput.focus();
+        return;
+      }
+
+      const recordedMinutes = Math.max(15, Math.ceil(actualMinutes / 15) * 15);
+      const recordedHours = Math.floor(recordedMinutes / 60);
+      const recordedMinutePart = recordedMinutes % 60;
+      const actualTime =
+        String(hours).padStart(2, "0") + ":" +
+        String(minutes).padStart(2, "0");
+      const recordedTime =
+        String(recordedHours).padStart(2, "0") + ":" +
+        String(recordedMinutePart).padStart(2, "0");
+      const decimalHours = (recordedMinutes / 60).toFixed(2);
+
+      result.innerHTML = `
+        <div class="result-heading">Effort Recording Result</div>
+        <div class="result-grid">
+          <div class="result-row">
+            <span class="result-key">Actual Time</span>
+            <span class="result-value">${actualTime}</span>
+          </div>
+          <div class="result-row">
+            <span class="result-key">Recorded Time</span>
+            <span class="result-value">${recordedTime}</span>
+          </div>
+          <div class="result-row">
+            <span class="result-key">Decimal Effort</span>
+            <span class="result-value">${decimalHours}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    /*
+      Switch between light and dark modes.
+    */
+    function toggleTheme() {
+      const isDark =
+        document.body.classList.toggle("dark");
+
+      localStorage.setItem(
+        "timeToolTheme",
+        isDark ? "dark" : "light"
+      );
+
+      updateThemeButton(isDark);
+    }
+
+    /*
+      Update button text, icon and accessibility label.
+    */
+    function updateThemeButton(isDark) {
+      const button =
+        document.getElementById("themeButton");
+
+      const text =
+        document.getElementById("themeButtonText");
+
+      const icon =
+        document.getElementById("themeIcon");
+
+      if (isDark) {
+        text.textContent = "Light Mode";
+
+        button.setAttribute(
+          "aria-label",
+          "Switch to light mode"
+        );
+
+        icon.innerHTML = `
+          <circle
+            cx="12"
+            cy="12"
+            r="3.8"
+            stroke="currentColor"
+            stroke-width="1.8"
+          />
+
+          <path
+            d="
+              M12 2.5V4.5
+              M12 19.5V21.5
+              M2.5 12H4.5
+              M19.5 12H21.5
+              M5.3 5.3L6.7 6.7
+              M17.3 17.3L18.7 18.7
+              M18.7 5.3L17.3 6.7
+              M6.7 17.3L5.3 18.7
+            "
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+          />
+        `;
+      } else {
+        text.textContent = "Dark Mode";
+
+        button.setAttribute(
+          "aria-label",
+          "Switch to dark mode"
+        );
+
+        icon.innerHTML = `
+          <path
+            d="
+              M20.5 14.4
+              A8.5 8.5 0 0 1 9.6 3.5
+              A8.5 8.5 0 1 0 20.5 14.4Z
+            "
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        `;
+      }
+    }
+
+    /*
+      Load the saved theme.
+      If no theme is saved, use the device preference.
+    */
+    function loadTheme() {
+      const savedTheme =
+        localStorage.getItem("timeToolTheme");
+
+      const devicePrefersDark =
+        window.matchMedia &&
+        window.matchMedia(
+          "(prefers-color-scheme: dark)"
+        ).matches;
+
+      const shouldUseDark =
+        savedTheme === "dark" ||
+        (savedTheme === null && devicePrefersDark);
+
+      document.body.classList.toggle(
+        "dark",
+        shouldUseDark
+      );
+
+      updateThemeButton(shouldUseDark);
+    }
+
+    /*
+      Allow the Enter key to run conversions.
+    */
+    document
+      .getElementById("minutesInput")
+      .addEventListener("keydown", function (event) {
+        if (event.key === "Enter") {
+          convertMinutes();
+        }
+      });
+
+    document
+      .getElementById("hoursInput")
+      .addEventListener("keydown", function (event) {
+        if (event.key === "Enter") {
+          convertHoursAndMinutes();
+        }
+      });
+
+    document
+      .getElementById("minutePartInput")
+      .addEventListener("keydown", function (event) {
+        if (event.key === "Enter") {
+          convertHoursAndMinutes();
+        }
+      });
+
+
+
+    ["effortHours", "effortMinutes"].forEach(function (id) {
+      document.getElementById(id).addEventListener("keydown", function (event) {
+        if (event.key === "Enter") {
+          calculateEffort();
+        }
+      });
+    });
+
+    loadTheme();
+  </script>
+
+</body>
+</html>
